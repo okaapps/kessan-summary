@@ -1,0 +1,69 @@
+name: 決算データ更新
+
+on:
+  schedule:
+    # 時刻はUTC（日本時間 = UTC+9）。平日のみ。GitHubの混雑で数分〜数十分遅れることがある
+    - cron: "5 3 * * 1-5"    # 12:05
+    - cron: "20 6 * * 1-5"   # 15:20
+    - cron: "10 7 * * 1-5"   # 16:10
+    - cron: "50 7 * * 1-5"   # 16:50
+    - cron: "40 8 * * 1-5"   # 17:40
+    - cron: "10 10 * * 1-5"  # 19:10
+    - cron: "40 14 * * 1-5"  # 23:40
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "遡って取得する日数（初回は31）"
+        required: false
+        default: "3"
+
+# 既定は権限なし。必要なジョブにだけ最小限を与える
+permissions: {}
+
+concurrency:
+  group: update-earnings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150   # 初回の31日分取り込みは時間がかかる
+    permissions:
+      contents: write   # data/ をコミットするため
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: TDnetから取得
+        env:
+          DAYS: ${{ inputs.days || '3' }}
+        run: python3 scripts/fetch_earnings.py --days "$DAYS"
+
+      - name: データをコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "変更なし"
+          else
+            git commit -m "data: $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
