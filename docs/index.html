@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>決算サマリー</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>決算サマリー</h1>
+  <div class="controls">
+    <div class="datenav">
+      <button id="prev" type="button" aria-label="前の日">◀</button>
+      <select id="date" aria-label="表示日"></select>
+      <button id="next" type="button" aria-label="次の日">▶</button>
+    </div>
+    <select id="sort" aria-label="並び順">
+      <option value="time">発表時刻順</option>
+      <option value="sales">売上高 増減率順</option>
+      <option value="operating">営業利益 増減率順</option>
+      <option value="net">純利益 増減率順</option>
+      <option value="code">コード順</option>
+    </select>
+    <input id="q" type="search" placeholder="コード・社名で絞り込み" autocomplete="off">
+    <div class="view" role="group" aria-label="表示形式">
+      <button id="v-card" type="button">カード</button>
+      <button id="v-table" type="button">表</button>
+    </div>
+  </div>
+  <div id="meta" class="meta"></div>
+</header>
+<main>
+  <div id="list"></div>
+  <p id="empty" class="empty" hidden>この日の決算短信はありません。</p>
+</main>
+<footer class="foot">
+  データ出典：東京証券取引所 適時開示情報閲覧サービス（TDnet）の決算短信サマリーXBRL。
+  増減率は会社記載値（<span class="calc-mark">*</span> は記載がなく自動計算した値）。金額は億円。
+  投資判断の際は必ず原資料をご確認ください。
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
