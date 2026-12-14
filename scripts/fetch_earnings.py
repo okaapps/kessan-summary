@@ -268,7 +268,7 @@ def judge(cur, prior, chg):
     if prior is None or prior == 0:
         return "na"
     if prior > 0:
-        return "turn_loss" if cur <= 0 else "na"
+        return "turn_loss" if cur < 0 else "na"
     # prior < 0
     if cur > 0:
         return "turn_profit"
